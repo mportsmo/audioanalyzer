@@ -7,17 +7,17 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Syne:wght@400;700&display=swap" rel="stylesheet"/>
 <style>
   :root {
-    --bg: #0d0f0e;
-    --surface: #141715;
-    --surface2: #1b1e1c;
-    --border: rgba(255,255,255,0.07);
-    --border2: rgba(255,255,255,0.12);
-    --text: #e8ede9;
-    --muted: #7a8c7d;
-    --accent: #3ddc84;
-    --accent2: #2ab56a;
-    --amber: #f5a623;
-    --red: #ff4d4d;
+    --bg: #f2f4f3;
+    --surface: #ffffff;
+    --surface2: #eaeeec;
+    --border: rgba(0,0,0,0.08);
+    --border2: rgba(0,0,0,0.15);
+    --text: #131a14;
+    --muted: #627068;
+    --accent: #1a7a4a;
+    --accent2: #15623c;
+    --amber: #b56d00;
+    --red: #cc2b1f;
     --mono: 'JetBrains Mono', monospace;
     --display: 'Syne', sans-serif;
   }
@@ -54,13 +54,13 @@
     color: var(--text); font-family: var(--mono); font-size: 12px;
     cursor: pointer; transition: all 0.15s; white-space: nowrap;
   }
-  .btn:hover { background: #252926; border-color: rgba(255,255,255,0.18); }
+  .btn:hover { background: #dde3df; border-color: rgba(0,0,0,0.22); }
   .btn:active { transform: scale(0.97); }
   .btn-rec { border-color: rgba(255,77,77,0.4); color: var(--red); }
-  .btn-rec:hover { background: rgba(255,77,77,0.08); }
+  .btn-rec:hover { background: rgba(204,43,31,0.07); }
   .btn-rec.active { background: var(--red); color: #fff; border-color: var(--red); }
   .btn-play { border-color: rgba(61,220,132,0.4); color: var(--accent); }
-  .btn-play:hover { background: rgba(61,220,132,0.07); }
+  .btn-play:hover { background: rgba(26,122,74,0.07); }
   .btn-play:disabled { opacity: 0.3; cursor: not-allowed; }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
   .dot.pulse { animation: blink 1s ease-in-out infinite; }
@@ -98,7 +98,7 @@
     padding: 8px 14px; border-bottom: 1px solid var(--border);
   }
   .ph-title { font-size: 10px; color: var(--muted); letter-spacing: 0.1em; text-transform: uppercase; }
-  .ph-meta { font-size: 10px; color: rgba(255,255,255,0.2); }
+  .ph-meta { font-size: 10px; color: rgba(0,0,0,0.3); }
   canvas { display: block; width: 100%; }
 
   #msg {
@@ -111,10 +111,93 @@
   }
   #msg.show { opacity: 1; }
 
+  /* ── Help button ── */
+  .help-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 26px; height: 26px; border-radius: 50%;
+    border: 1px solid var(--border2); background: var(--surface2);
+    color: var(--muted); font-size: 12px; font-family: var(--mono);
+    cursor: pointer; transition: all 0.15s; flex-shrink: 0;
+    line-height: 1;
+  }
+  .help-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(26,122,74,0.08); }
+
+  /* ── Modal overlay ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; z-index: 1000;
+    background: rgba(0,0,0,0.7); backdrop-filter: blur(4px);
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 14px; width: 90%; max-width: 560px;
+    max-height: 88vh; overflow-y: auto;
+    padding: 28px 28px 24px;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 18px;
+    background: none; border: none; color: var(--muted);
+    font-size: 20px; cursor: pointer; line-height: 1;
+    transition: color 0.15s;
+  }
+  .modal-close:hover { color: var(--text); }
+  .modal h2 {
+    font-family: var(--display); font-size: 16px; font-weight: 700;
+    color: var(--accent); margin-bottom: 20px; letter-spacing: -0.01em;
+  }
+  .help-section { margin-bottom: 20px; }
+  .help-section:last-child { margin-bottom: 0; }
+  .help-section h3 {
+    font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 8px;
+    padding-bottom: 6px; border-bottom: 1px solid var(--border);
+  }
+  .help-section p {
+    font-size: 12px; line-height: 1.7; color: rgba(20,26,21,0.72);
+  }
+  .help-section p + p { margin-top: 6px; }
+  .help-kv { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 12px; }
+  .help-kv dt { color: var(--accent); white-space: nowrap; }
+  .help-kv dd { color: rgba(20,26,21,0.72); line-height: 1.6; }
+  .tip {
+    background: rgba(26,122,74,0.05); border: 1px solid rgba(26,122,74,0.18);
+    border-radius: 7px; padding: 10px 14px; font-size: 11px;
+    color: rgba(20,26,21,0.6); line-height: 1.6; margin-top: 16px;
+  }
+  .tip strong { color: var(--accent); font-weight: 500; }
+
+  /* ── Panel help icon ── */
+  .ph-help {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 1px solid var(--border2); background: transparent;
+    color: var(--muted); font-size: 10px; font-family: var(--mono);
+    cursor: pointer; transition: all 0.15s; margin-left: 6px; flex-shrink: 0;
+  }
+  .ph-help:hover { border-color: var(--accent); color: var(--accent); background: rgba(26,122,74,0.07); }
+  .ph-left { display: flex; align-items: center; }
+
+  /* ── Inline tooltip ── */
+  .tooltip-box {
+    display: none; position: absolute; z-index: 100;
+    background: #ffffff; border: 1px solid var(--border2);
+    border-radius: 8px; padding: 12px 14px;
+    font-size: 11px; line-height: 1.65; color: rgba(20,26,21,0.8);
+    max-width: 320px; box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    pointer-events: none;
+  }
+  .tooltip-box.visible { display: block; }
+  .tooltip-box strong { color: var(--accent); display: block; margin-bottom: 4px; font-size: 11px; font-weight:600; }
+
+  .panel { position: relative; }
+
   @media (max-width: 600px) {
     main { padding: 12px; }
     .stats { grid-template-columns: repeat(2,1fr); }
     .stat-val { font-size: 18px; }
+    .modal { padding: 20px 16px 18px; }
   }
 </style>
 </head>
@@ -122,8 +205,70 @@
 
 <header>
   <div class="logo">SONO<span>scope</span></div>
-  <div class="hbadge">AUDIO ANALYZER</div>
+  <div style="display:flex;align-items:center;gap:10px;">
+    <div class="hbadge">AUDIO ANALYZER</div>
+    <button class="help-btn" id="helpBtn" title="Help">?</button>
+  </div>
 </header>
+
+<!-- Help modal -->
+<div class="modal-overlay" id="helpOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <button class="modal-close" id="helpClose" aria-label="Close help">&times;</button>
+    <h2 id="helpTitle">SONOscope &mdash; Help</h2>
+
+    <div class="help-section">
+      <h3>Getting started</h3>
+      <p>Click <strong style="color:var(--red)">Record</strong> to capture audio from your microphone &mdash; your browser will ask for permission. Click it again to stop. Once done, hit <strong style="color:var(--accent)">Play</strong> to replay and watch the analyzer respond live.</p>
+      <p>Alternatively, click <strong style="color:var(--text)">&#8593; Load audio file</strong> to analyze any MP3, WAV, OGG, FLAC, or M4A file from your device.</p>
+    </div>
+
+    <div class="help-section">
+      <h3>Controls</h3>
+      <dl class="help-kv">
+        <dt>FFT size</dt>
+        <dd>Number of frequency bins per frame. Larger = more frequency detail but slower time response. 2048 is a good default.</dd>
+        <dt>Smoothing</dt>
+        <dd>How much the spectrum averages over time. High = silky display; Low = instant reaction to transients.</dd>
+      </dl>
+    </div>
+
+    <div class="help-section">
+      <h3>Stat cards</h3>
+      <dl class="help-kv">
+        <dt>Peak freq</dt>
+        <dd>The frequency with the highest energy in the current frame &mdash; the dominant pitch or harmonic.</dd>
+        <dt>Peak level</dt>
+        <dd>Amplitude of that peak in dBFS. 0 dBFS is the maximum; typical speech sits around &minus;20 to &minus;10 dBFS.</dd>
+        <dt>RMS level</dt>
+        <dd>Root Mean Square loudness across all active bins &mdash; a better measure of perceived loudness than a single peak.</dd>
+        <dt>Sample rate</dt>
+        <dd>Samples per second used by the device or file. 44 100 Hz (CD) or 48 000 Hz are most common.</dd>
+      </dl>
+    </div>
+
+    <div class="help-section">
+      <h3>Waveform</h3>
+      <p>Shows amplitude plotted against time for the full recording. The vertical axis goes from &minus;1 to +1 (full scale). A loud sound fills the panel; silence is a flat center line. This view is static &mdash; it reflects the recorded or loaded clip, not live input.</p>
+    </div>
+
+    <div class="help-section">
+      <h3>Frequency spectrum</h3>
+      <p>A real-time FFT plot showing which frequencies are present and how loud each one is. Horizontal axis = frequency in Hz (left = bass, right = treble). Vertical axis = level in dBFS.</p>
+      <p>The <strong style="color:var(--amber)">amber dot</strong> marks the loudest frequency in the current frame. Grid lines at 100 Hz, 500 Hz, 1k, 2k, 5k, 10k, and 20k Hz mark common ranges.</p>
+    </div>
+
+    <div class="help-section">
+      <h3>Spectrogram</h3>
+      <p>A scrolling heatmap where time moves left&#x2192;right and frequency increases bottom&#x2191;top. Color = energy: dark is quiet, <strong style="color:#3ddc84">green</strong> is moderate, <strong style="color:var(--amber)">amber</strong> is loud, <strong style="color:var(--red)">red</strong> is very loud.</p>
+      <p>Unlike the spectrum (which shows only &ldquo;right now&rdquo;), the spectrogram reveals how frequency content evolves over time &mdash; great for spotting harmonics, vibrato, or noise bursts.</p>
+    </div>
+
+    <div class="tip">
+      <strong>Tip &mdash;</strong> SONOscope needs HTTPS or localhost for microphone access. If Record fails, check that you are on a secure connection and have granted mic permission in your browser.
+    </div>
+  </div>
+</div>
 
 <main>
   <div class="toolbar">
@@ -154,33 +299,61 @@
     <button class="btn" id="loadBtn">&#8593; Load audio file</button>
   </div>
 
-  <div class="stats">
-    <div class="stat"><div class="stat-lbl">Peak freq</div><div class="stat-val" id="sPeak">—</div><div class="stat-unit">Hz</div></div>
-    <div class="stat"><div class="stat-lbl">Peak level</div><div class="stat-val" id="sAmp">—</div><div class="stat-unit">dBFS</div></div>
-    <div class="stat"><div class="stat-lbl">RMS level</div><div class="stat-val" id="sRms">—</div><div class="stat-unit">dBFS</div></div>
-    <div class="stat"><div class="stat-lbl">Sample rate</div><div class="stat-val" id="sSr">—</div><div class="stat-unit">Hz</div></div>
+  <div class="stats" style="position:relative;">
+    <div class="stat" style="position:relative;">
+      <div class="stat-lbl" style="display:flex;align-items:center;gap:5px;">Peak freq <button class="ph-help" data-tip="tip-peak-freq">?</button></div>
+      <div class="stat-val" id="sPeak">—</div><div class="stat-unit">Hz</div>
+      <div class="tooltip-box" id="tip-peak-freq"><strong>Peak frequency</strong>The frequency bin (in Hz or kHz) with the highest amplitude in the current FFT frame. This is typically the fundamental pitch or dominant harmonic of the sound.</div>
+    </div>
+    <div class="stat" style="position:relative;">
+      <div class="stat-lbl" style="display:flex;align-items:center;gap:5px;">Peak level <button class="ph-help" data-tip="tip-peak-amp">?</button></div>
+      <div class="stat-val" id="sAmp">—</div><div class="stat-unit">dBFS</div>
+      <div class="tooltip-box" id="tip-peak-amp"><strong>Peak level (dBFS)</strong>Decibels relative to Full Scale of the loudest frequency bin. 0 dBFS = maximum possible level. Typical speech: &minus;20 to &minus;10 dBFS. Clipping occurs above 0 dBFS.</div>
+    </div>
+    <div class="stat" style="position:relative;">
+      <div class="stat-lbl" style="display:flex;align-items:center;gap:5px;">RMS level <button class="ph-help" data-tip="tip-rms">?</button></div>
+      <div class="stat-val" id="sRms">—</div><div class="stat-unit">dBFS</div>
+      <div class="tooltip-box" id="tip-rms"><strong>RMS level</strong>Root Mean Square energy across all active frequency bins. Closer to how humans perceive loudness than a peak reading. A sustained tone reads higher here than a brief spike.</div>
+    </div>
+    <div class="stat" style="position:relative;">
+      <div class="stat-lbl" style="display:flex;align-items:center;gap:5px;">Sample rate <button class="ph-help" data-tip="tip-sr">?</button></div>
+      <div class="stat-val" id="sSr">—</div><div class="stat-unit">Hz</div>
+      <div class="tooltip-box" id="tip-sr"><strong>Sample rate</strong>How many audio samples per second the device or file uses. 44 100 Hz = CD quality. 48 000 Hz = broadcast standard. Higher rates capture higher frequencies (up to half the rate).</div>
+    </div>
   </div>
 
   <div class="panels">
     <div class="panel">
       <div class="ph">
-        <span class="ph-title">Waveform</span>
+        <div class="ph-left">
+          <span class="ph-title">Waveform</span>
+          <button class="ph-help" data-tip="tip-wave">?</button>
+        </div>
         <span class="ph-meta" id="waveMeta">no audio loaded</span>
       </div>
+      <div class="tooltip-box" id="tip-wave"><strong>Waveform</strong>Amplitude (volume) plotted over time for the entire clip. Y-axis = &minus;1 to +1 full scale. A loud signal fills the panel vertically; silence is a flat center line. This is a static view of the recorded or loaded audio.</div>
       <canvas id="waveC" height="80"></canvas>
     </div>
     <div class="panel">
       <div class="ph">
-        <span class="ph-title">Frequency spectrum</span>
-        <span class="ph-meta">linear · dBFS</span>
+        <div class="ph-left">
+          <span class="ph-title">Frequency spectrum</span>
+          <button class="ph-help" data-tip="tip-spec">?</button>
+        </div>
+        <span class="ph-meta">linear &middot; dBFS</span>
       </div>
-      <canvas id="specC" height="200"></canvas>
+      <div class="tooltip-box" id="tip-spec"><strong>Frequency spectrum (FFT)</strong>Real-time plot of which frequencies are present. X-axis = frequency in Hz (left = bass, right = treble). Y-axis = level in dBFS. The amber dot marks the loudest frequency. Use FFT size and Smoothing controls to trade time vs frequency resolution.</div>
+      <canvas id="specC" height="320"></canvas>
     </div>
     <div class="panel">
       <div class="ph">
-        <span class="ph-title">Spectrogram</span>
+        <div class="ph-left">
+          <span class="ph-title">Spectrogram</span>
+          <button class="ph-help" data-tip="tip-sg">?</button>
+        </div>
         <span class="ph-meta">time &#x2192; &nbsp; frequency &#x2191;</span>
       </div>
+      <div class="tooltip-box" id="tip-sg"><strong>Spectrogram</strong>Scrolling heatmap: time moves left&#x2192;right, frequency increases bottom&#x2191;top. Color encodes energy &mdash; dark = quiet, green = moderate, amber = loud, red = very loud. Shows how frequency content evolves over time, revealing harmonics, vibrato, and noise events invisible in the spectrum view.</div>
       <canvas id="sgC" height="120"></canvas>
     </div>
   </div>
@@ -394,7 +567,7 @@
     ctx.clearRect(0,0,W,H);
     var data = audioBuffer.getChannelData(0);
     var step = Math.max(1, Math.floor(data.length / W));
-    ctx.strokeStyle = '#3ddc84';
+    ctx.strokeStyle = '#1a7a4a';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (var x = 0; x < W; x++) {
@@ -412,7 +585,7 @@
     }
     ctx.stroke();
     /* center line */
-    ctx.strokeStyle = 'rgba(61,220,132,0.15)';
+    ctx.strokeStyle = 'rgba(26,122,74,0.15)';
     ctx.lineWidth = 0.5;
     ctx.beginPath();
     ctx.moveTo(0, H/2); ctx.lineTo(W, H/2);
@@ -424,13 +597,13 @@
     if (!analyser) return;
     var canvas = document.getElementById('specC');
     var dpr = window.devicePixelRatio || 1;
-    var cw = canvas.offsetWidth * dpr, ch = 200 * dpr;
+    var cw = canvas.offsetWidth * dpr, ch = 320 * dpr;
     if (canvas.width !== cw) { canvas.width = cw; canvas.height = ch; }
     var ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    var W = canvas.offsetWidth, H = 200;
+    var W = canvas.offsetWidth, H = 320;
 
-    ctx.fillStyle = '#0d0f0e';
+    ctx.fillStyle = '#ffffff';
     ctx.fillRect(0,0,W,H);
 
     var N = analyser.frequencyBinCount;
@@ -445,29 +618,29 @@
     ctx.font = '10px "JetBrains Mono", monospace';
     [-80,-60,-40,-20].forEach(function(db) {
       var y = pT + ph * (1 - (db-minDb)/(maxDb-minDb));
-      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.strokeStyle = 'rgba(0,0,0,0.08)';
       ctx.lineWidth = 0.5;
       ctx.beginPath(); ctx.moveTo(pL,y); ctx.lineTo(W-pR,y); ctx.stroke();
-      ctx.fillStyle = '#4a5e4d';
+      ctx.fillStyle = '#627068';
       ctx.textAlign = 'right';
       ctx.fillText(db+'dB', pL-5, y+3.5);
     });
     [100,500,1000,2000,5000,10000,20000].forEach(function(f) {
       if (f > nyq) return;
       var x = pL + (f/nyq)*pw;
-      ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      ctx.strokeStyle = 'rgba(0,0,0,0.08)';
       ctx.lineWidth = 0.5;
       ctx.beginPath(); ctx.moveTo(x,pT); ctx.lineTo(x,H-pB); ctx.stroke();
-      ctx.fillStyle = '#4a5e4d';
+      ctx.fillStyle = '#627068';
       ctx.textAlign = 'center';
       ctx.fillText(f>=1000?(f/1000)+'k':f, x, H-pB+12);
     });
 
     /* fill */
     var grad = ctx.createLinearGradient(0,pT,0,H-pB);
-    grad.addColorStop(0, 'rgba(61,220,132,0.7)');
-    grad.addColorStop(0.6, 'rgba(61,220,132,0.2)');
-    grad.addColorStop(1, 'rgba(61,220,132,0.02)');
+    grad.addColorStop(0, 'rgba(26,122,74,0.55)');
+    grad.addColorStop(0.6, 'rgba(26,122,74,0.15)');
+    grad.addColorStop(1, 'rgba(26,122,74,0.02)');
     ctx.fillStyle = grad;
     ctx.beginPath();
     ctx.moveTo(pL, H-pB);
@@ -481,8 +654,8 @@
     ctx.fill();
 
     /* line */
-    ctx.strokeStyle = '#3ddc84';
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#1a7a4a';
+    ctx.lineWidth = 2;
     ctx.beginPath();
     for (var i = 0; i < N; i++) {
       var x = pL + (i/N)*pw;
@@ -497,12 +670,12 @@
     var pkFreq = (pkBin/N)*nyq;
     var pkX = pL+(pkBin/N)*pw;
     var pkY = Math.min(H-pB, pT+ph*(1-(pkVal-minDb)/(maxDb-minDb)));
-    ctx.fillStyle = '#f5a623';
-    ctx.beginPath(); ctx.arc(pkX, pkY, 3.5, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = 'rgba(245,166,35,0.3)';
+    ctx.fillStyle = '#b56d00';
+    ctx.beginPath(); ctx.arc(pkX, pkY, 4, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = 'rgba(181,109,0,0.25)';
     ctx.lineWidth = 0.5;
     ctx.beginPath(); ctx.moveTo(pkX,pT); ctx.lineTo(pkX,H-pB); ctx.stroke();
-    ctx.fillStyle = '#f5a623';
+    ctx.fillStyle = '#b56d00';
     ctx.font = '10px "JetBrains Mono", monospace';
     var label = pkFreq<1000 ? pkFreq.toFixed(0)+'Hz' : (pkFreq/1000).toFixed(2)+'kHz';
     ctx.textAlign = pkX > W*0.7 ? 'right' : 'left';
@@ -591,6 +764,50 @@
   window.addEventListener('resize', function() {
     if(audioBuffer) drawWave();
     if(sgReady) initSg();
+  });
+
+  /* ── Help modal ── */
+  var overlay = document.getElementById('helpOverlay');
+  document.getElementById('helpBtn').addEventListener('click', function() {
+    overlay.classList.add('open');
+  });
+  document.getElementById('helpClose').addEventListener('click', function() {
+    overlay.classList.remove('open');
+  });
+  overlay.addEventListener('click', function(e) {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') overlay.classList.remove('open');
+  });
+
+  /* ── Tooltips ── */
+  var activeTip = null;
+  document.querySelectorAll('.ph-help').forEach(function(btn) {
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var tipId = btn.getAttribute('data-tip');
+      var tip = document.getElementById(tipId);
+      if (!tip) return;
+      if (activeTip && activeTip !== tip) {
+        activeTip.classList.remove('visible');
+      }
+      if (tip.classList.contains('visible')) {
+        tip.classList.remove('visible');
+        activeTip = null;
+      } else {
+        /* position below the button */
+        var btnRect = btn.getBoundingClientRect();
+        var parentRect = tip.offsetParent ? tip.offsetParent.getBoundingClientRect() : {left:0,top:0};
+        tip.style.top = (btnRect.bottom - parentRect.top + 6) + 'px';
+        tip.style.left = Math.max(0, btnRect.left - parentRect.left - 10) + 'px';
+        tip.classList.add('visible');
+        activeTip = tip;
+      }
+    });
+  });
+  document.addEventListener('click', function() {
+    if (activeTip) { activeTip.classList.remove('visible'); activeTip = null; }
   });
 })();
 </script>
